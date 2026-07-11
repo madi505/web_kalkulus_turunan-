@@ -1,0 +1,1481 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Kalkulus Turunan</title>
+    <style>
+      :root {
+        --primary: #5b5cf6;
+        --primary-dark: #3d3fe0;
+        --secondary: #f5f7ff;
+        --accent: #22c55e;
+        --text: #14213d;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+        --shadow-lg: 0 24px 48px rgba(15, 23, 42, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f4f7ff 0%, #eef2ff 100%);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: var(--shadow);
+        margin-bottom: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+      }
+
+      h3 {
+        margin-top: 24px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+      }
+
+      h3:first-of-type {
+        margin-top: 0;
+      }
+
+      .hero {
+        text-align: center;
+        padding: 60px 32px;
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          #7c3aed 70%,
+          #2563eb
+        );
+        color: white;
+        border-radius: 32px;
+        box-shadow: 0 24px 60px rgba(91, 92, 246, 0.3);
+        margin-bottom: 32px;
+        animation: slideDown 0.6s ease-out;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero h1 {
+        margin: 0 0 16px 0;
+        font-size: 2.8rem;
+        animation: fadeIn 0.8s ease-out 0.2s both;
+      }
+
+      .hero p {
+        max-width: 760px;
+        margin: 12px auto 0;
+        color: #e8eaff;
+        font-size: 1.1rem;
+        animation: fadeIn 0.8s ease-out 0.4s both;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      nav.main-nav {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin: 32px 0 16px;
+        position: sticky;
+        top: 12px;
+        z-index: 30;
+        flex-wrap: wrap;
+      }
+
+      nav.main-nav button {
+        background: white;
+        border: 2px solid var(--border);
+        color: var(--text);
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+        transition: all 0.3s ease;
+      }
+
+      nav.main-nav button:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(91, 92, 246, 0.15);
+      }
+
+      nav.main-nav button.active {
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: #fff;
+        border-color: var(--primary-dark);
+        box-shadow: 0 12px 28px rgba(91, 92, 246, 0.25);
+      }
+
+      .materi h3 {
+        color: var(--primary-dark);
+      }
+
+      .materi p {
+        line-height: 1.8;
+        color: #444;
+        font-size: 1rem;
+      }
+
+      .materi ul {
+        padding-left: 24px;
+      }
+
+      .materi li {
+        margin-bottom: 8px;
+        line-height: 1.8;
+      }
+
+      .profile-img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 20px;
+        border: 4px solid #fff;
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.12);
+        margin-right: 20px;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+      }
+
+      .profile-img:hover {
+        transform: scale(1.05);
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+
+      .info-box {
+        background: var(--secondary);
+        padding: 20px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+      }
+
+      .info-box:hover {
+        background: linear-gradient(135deg, #f8faff, #eef2ff);
+        border-color: var(--primary);
+      }
+
+      .reference-list {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+
+      .reference-card {
+        display: block;
+        text-decoration: none;
+        background: var(--secondary);
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        transition: all 0.3s ease;
+      }
+
+      .reference-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+        box-shadow: 0 12px 24px rgba(91, 92, 246, 0.12);
+      }
+
+      .reference-card h3 {
+        margin: 0 0 8px;
+        color: var(--primary-dark);
+      }
+
+      .reference-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      input[type="text"],
+      input[type="number"] {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        font-size: 15px;
+        background: #fbfcff;
+        transition: all 0.3s ease;
+        font-family: inherit;
+      }
+
+      input[type="text"]:focus,
+      input[type="number"]:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(91, 92, 246, 0.1);
+      }
+
+      button {
+        border: none;
+        padding: 14px 28px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: white;
+        box-shadow: 0 12px 28px rgba(91, 92, 246, 0.25);
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 36px rgba(91, 92, 246, 0.35);
+      }
+
+      .btn-primary:active {
+        transform: translateY(-1px);
+      }
+
+      .question {
+        padding: 24px 0;
+        border-top: 1px solid var(--border);
+        transition: all 0.3s ease;
+      }
+
+      .question:first-of-type {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .question p {
+        font-size: 1.05rem;
+        margin: 0 0 16px 0;
+        font-weight: 500;
+      }
+
+      .formula {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        background: #f8faff;
+        padding: 0.18rem 0.35rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(91, 92, 246, 0.12);
+        color: #0f172a;
+        white-space: pre-wrap;
+      }
+
+      .options {
+        display: grid;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .option {
+        background: #f9fbff;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+      }
+
+      .option span {
+        display: inline-block;
+        white-space: pre-wrap;
+      }
+
+      .option:hover {
+        background: #f0f4ff;
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px rgba(91, 92, 246, 0.1);
+        transform: translateX(4px);
+      }
+
+      .option input {
+        margin-right: 12px;
+        cursor: pointer;
+        accent-color: var(--primary);
+        width: 18px;
+        height: 18px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .result {
+        padding: 20px 24px;
+        border-radius: 14px;
+        margin-top: 24px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        animation: slideUp 0.4s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result.success {
+        background: linear-gradient(135deg, #dcfce7, #c6f6d5);
+        color: #166534;
+        border-left: 4px solid #22c55e;
+      }
+
+      .result.warning {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e;
+        border-left: 4px solid #f59e0b;
+      }
+
+      .answer-key {
+        margin-top: 24px;
+        padding: 24px;
+        background: linear-gradient(135deg, #f8faff, #eef2ff);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        animation: slideUp 0.4s ease-out;
+      }
+
+      .answer-key h3 {
+        margin-top: 0;
+        margin-bottom: 16px;
+        color: var(--primary-dark);
+      }
+
+      .answer-key ol {
+        padding-left: 24px;
+        margin: 0;
+      }
+
+      .answer-key li {
+        margin-bottom: 10px;
+        line-height: 1.8;
+        font-weight: 500;
+      }
+
+      .pembahasan-list {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .pembahasan-item {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+      }
+
+      .pembahasan-item .nomor-jawaban {
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 6px;
+      }
+
+      .pembahasan-item .nomor-jawaban .badge-jawaban {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: #fff;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        margin-left: 6px;
+      }
+
+      .pembahasan-item .cara-kerja {
+        margin: 4px 0 0;
+        color: #444;
+        font-size: 0.95rem;
+        line-height: 1.7;
+      }
+
+      .pembahasan-item .cara-kerja strong {
+        color: var(--text);
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.8rem;
+        }
+
+        h2 {
+          font-size: 1.4rem;
+        }
+
+        .container {
+          padding: 16px;
+        }
+
+        .card {
+          padding: 20px;
+        }
+
+        .hero {
+          padding: 40px 20px;
+        }
+
+        .hero h1 {
+          font-size: 1.8rem;
+        }
+
+        nav.main-nav {
+          gap: 8px;
+        }
+
+        nav.main-nav button {
+          padding: 10px 16px;
+          font-size: 0.9rem;
+        }
+
+        .profile-img {
+          margin-right: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <section class="hero">
+        <h1>Belajar Kalkulus Turunan</h1>
+        <p>
+          Pelajari konsep dasar turunan, lalu kerjakan latihan soal pilihan
+          ganda dengan hasil penilaian otomatis.
+        </p>
+      </section>
+
+      <nav class="main-nav">
+        <button data-target="materiSection">Materi</button>
+        <button data-target="quizSection">Latihan Soal</button>
+        <button data-target="referenceSection">Referensi</button>
+        <button data-target="profileSection">Profil Pengembang</button>
+      </nav>
+
+      <section id="materiSection" class="card materi">
+        <h2>Materi: Turunan</h2>
+
+        <h3>1. Pengertian Turunan</h3>
+        <p>
+          Turunan adalah konsep dasar dalam kalkulus yang digunakan untuk
+          mengetahui laju perubahan suatu fungsi terhadap variabel bebasnya.
+        </p>
+        <p>
+          Turunan menggambarkan laju perubahan suatu fungsi pada titik tertentu.
+          Dalam geometri, turunan merepresentasikan kemiringan garis singgung
+          (<span class="formula">tan&nbsp;θ</span>) pada kurva fungsi di titik
+          <strong><span class="formula">x<sub>0</sub></span></strong>.
+        </p>
+
+        <h3>2. Definisi Formal</h3>
+        <p>Kemiringan garis singgung didefinisikan sebagai limit:</p>
+        <p style="font-style: italic">
+          <span class="formula">tan&nbsp;θ = lim<sub>x<sub>1</sub>→x<sub>0</sub></sub> (f(x<sub>1</sub>) − f(x<sub>0</sub>)) / (x<sub>1</sub> − x<sub>0</sub>)</span>
+        </p>
+        <p>
+          Jika h = x<sub>1</sub> − x<sub>0</sub>, maka ketika x<sub>1</sub> → x<sub>0</sub>
+          berlaku h → 0. Sehingga turunan dapat ditulis:
+        </p>
+        <p style="font-weight: 700">
+          <span class="formula">f'(x<sub>0</sub>) = lim<sub>h→0</sub> (f(x<sub>0</sub> + h) − f(x<sub>0</sub>)) / h</span>
+        </p>
+
+        <h3>3. Domain Turunan</h3>
+        <p>
+          Domain dari f' adalah semua nilai x di mana limit di atas ada.
+          Artinya, tidak semua fungsi bisa diturunkan di semua titik — contohnya
+          fungsi dengan sudut tajam atau diskontinuitas.
+        </p>
+
+        <h3>4. Aturan Pangkat (Power Rule)</h3>
+        <p>Jika <span class="formula">f(x) = x<sup>n</sup></span> dengan n adalah konstanta, maka</p>
+        <p style="font-weight: 700"><span class="formula">f'(x) = n x<sup>n−1</sup></span></p>
+        <p>Contoh: jika <span class="formula">f(x) = x<sup>3</sup></span>, maka <span class="formula">f'(x) = 3x<sup>2</sup></span>.</p>
+
+        <h3>5. Aturan Perkalian dan Pembagian</h3>
+        <p>
+          <strong>Produk (Product Rule)</strong>: Jika <span class="formula">u(x)</span> dan <span class="formula">v(x)</span>
+          terdiferensial, maka
+        </p>
+        <p style="font-weight: 700"><span class="formula">(uv)' = u'v + uv'</span></p>
+        <p><strong>Quotient Rule</strong>: Untuk <span class="formula">u/v</span></p>
+        <p style="font-weight: 700"><span class="formula">(u/v)' = (u'v − uv') / v<sup>2</sup></span></p>
+
+        <h3>6. Fungsi Trigonometri</h3>
+        <p>Turunan dasar fungsi trigonometri:</p>
+        <ul>
+          <li><span class="formula">(sin x)' = cos x</span></li>
+          <li><span class="formula">(cos x)' = − sin x</span></li>
+          <li><span class="formula">(tan x)' = sec<sup>2</sup> x = 1 / cos<sup>2</sup> x</span></li>
+        </ul>
+
+        <h3>7. Aturan Rantai (Chain Rule)</h3>
+        <p>Jika <span class="formula">y = f(g(x))</span> maka</p>
+        <p style="font-weight: 700"><span class="formula">dy/dx = f'(g(x)) · g'(x)</span></p>
+        <p>
+          Gunakan aturan rantai saat fungsi bersarang, misal <span class="formula">(sin(3x))' = cos(3x) · 3</span>.
+        </p>
+
+        <h3>8. Contoh Singkat</h3>
+        <p>
+          Contoh 1: <span class="formula">f(x) = (3x<sup>2</sup> + 5)<sup>−1/2</sup></span>. Gunakan aturan
+          rantai dan pangkat untuk menurunkan.
+        </p>
+        <p>
+          Contoh 2: <span class="formula">f(x) = (2x<sup>2</sup> − 1) / √x</span> → ubah <span class="formula">√x</span> menjadi <span class="formula">x<sup>1/2</sup></span>
+          lalu gunakan aturan pangkat dan quotient atau sederhanakan terlebih
+          dahulu.
+        </p>
+
+        <p>
+          Jika Anda ingin, saya bisa menambah lebih banyak contoh per jenis
+          aturan (langkah demi langkah) atau menambahkan visual interaktif.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Mulai Latihan</h2>
+        <form id="studentForm">
+          <label for="nama">Nama</label>
+          <input
+            type="text"
+            id="nama"
+            placeholder="Masukkan nama Anda"
+            required
+          />
+
+          <label for="npm">NPM</label>
+          <input
+            type="text"
+            id="npm"
+            placeholder="Masukkan NPM Anda"
+            required
+          />
+
+          <button class="btn-primary" type="submit">Mulai Mengerjakan</button>
+        </form>
+      </section>
+
+      <section class="card hidden" id="quizSection">
+        <h2>Latihan Soal Pilihan Ganda</h2>
+        <p id="welcomeText"></p>
+        <form id="quizForm">
+          <div class="question">
+            <p>
+              1. Turunan fungsi
+              <strong><span class="formula">y = 2 / √(3x<sup>2</sup> + 5)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q1" value="A" /> A.
+                <span class="formula">-6x / (3x<sup>2</sup> + 5)<sup>3/2</sup></span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q1" value="B" /> B.
+                <span class="formula">-6x / √(3x<sup>2</sup> + 5)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q1" value="C" /> C.
+                <span class="formula">-18x / (3x<sup>2</sup> + 5)<sup>3/2</sup></span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q1" value="D" /> D.
+                <span class="formula">6x / (3x<sup>2</sup> + 5)<sup>3/2</sup></span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q1" value="E" /> E.
+                <span class="formula">-3 / √(3x<sup>2</sup> + 5)</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              2. Diketahui <strong><span class="formula">f(x) = (2x<sup>2</sup> - 1) / √x</span></strong>. Turunan
+              pertama <strong><span class="formula">f(x)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q2" value="A" /> A.
+                <span class="formula">3√x + 1 / (2x√x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q2" value="B" /> B.
+                <span class="formula">3√x + 2 / (x√x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q2" value="C" /> C.
+                <span class="formula">3√x - 1 / (2x√x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q2" value="D" /> D.
+                <span class="formula">3√x - 2 / (x√x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q2" value="E" /> E.
+                <span class="formula">3√x + √x / 2</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              3. Turunan fungsi
+              <strong><span class="formula">y = ⁴√((2x<sup>2</sup> - 3)<sup>3</sup>)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q3" value="A" /> A.
+                <span class="formula">-x / ⁴√(2x<sup>2</sup> - 3)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q3" value="B" /> B.
+                <span class="formula">3x / ⁴√(2x<sup>2</sup> - 3)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q3" value="C" /> C.
+                <span class="formula">-16x / ⁴√(2x<sup>2</sup> - 3)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q3" value="D" /> D.
+                <span class="formula">-3 · ⁴√(2x<sup>2</sup> - 3)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q3" value="E" /> E.
+                <span class="formula">3x · ⁴√(2x<sup>2</sup> - 3)</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              4. Diketahui <strong><span class="formula">f(x) = (x^2 + 1)√(3x + 4)</span></strong>. Nilai
+              <strong><span class="formula">f'(0)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q4" value="A" /> A. 1/4</label
+              >
+              <label class="option"
+                ><input type="radio" name="q4" value="B" /> B. 3/4</label
+              >
+              <label class="option"
+                ><input type="radio" name="q4" value="C" /> C. 3/2</label
+              >
+              <label class="option"
+                ><input type="radio" name="q4" value="D" /> D. 7/2</label
+              >
+              <label class="option"
+                ><input type="radio" name="q4" value="E" /> E. 9/2</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              5. Diketahui <strong>f(0) = 1</strong> dan
+              <strong>f'(0) = 2</strong>. Jika
+              <strong>g(x) = 1 / (2f(x) - 1)^2</strong>, maka
+              <strong>g'(0) = ...</strong>
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q5" value="A" /> A. -8</label
+              >
+              <label class="option"
+                ><input type="radio" name="q5" value="B" /> B. -6</label
+              >
+              <label class="option"
+                ><input type="radio" name="q5" value="C" /> C. 12</label
+              >
+              <label class="option"
+                ><input type="radio" name="q5" value="D" /> D. 6</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              6. Nilai fungsi turunan pertama dari
+              <strong><span class="formula">f(x) = 6x / √(2x - 1)</span></strong> untuk
+              <strong><span class="formula">x = 5</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q6" value="A" /> A. 24</label
+              >
+              <label class="option"
+                ><input type="radio" name="q6" value="B" /> B. 24/27</label
+              >
+              <label class="option"
+                ><input type="radio" name="q6" value="C" /> C. 24/3</label
+              >
+              <label class="option"
+                ><input type="radio" name="q6" value="D" /> D. 7/24</label
+              >
+              <label class="option"
+                ><input type="radio" name="q6" value="E" /> E. 24/9</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              7. Diketahui fungsi-fungsi <strong><span class="formula">f(x)</span></strong>,
+              <strong><span class="formula">g(x)</span></strong>, dan <strong><span class="formula">h(x)</span></strong> masing-masing
+              mempunyai turunan. Jika
+              <strong><span class="formula">f(2) = 3, f'(2) = 6, g(2) = 1, g'(2) = 4</span></strong>, dan
+              <strong><span class="formula">h(x) = (f(x)g(x)) / (f(x) - g(x))</span></strong>, maka nilai
+              <strong><span class="formula">h'(2)</span></strong> = ...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q7" value="A" /> A. 15/4</label
+              >
+              <label class="option"
+                ><input type="radio" name="q7" value="B" /> B. 6</label
+              >
+              <label class="option"
+                ><input type="radio" name="q7" value="C" /> C. 15/2</label
+              >
+              <label class="option"
+                ><input type="radio" name="q7" value="D" /> D. 9</label
+              >
+              <label class="option"
+                ><input type="radio" name="q7" value="E" /> E. 12</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              8. Diketahui <strong><span class="formula">f(x) = ax^2 - 4x + 1</span></strong> dan
+              <strong><span class="formula">g(x) = 3x^2 + ax + 2</span></strong>. Jika
+              <strong><span class="formula">h(x) = f(x) + g(x)</span></strong> dan
+              <strong><span class="formula">k(x) = f(x)g(x)</span></strong> dengan
+              <strong><span class="formula">h'(0) = -3</span></strong>, maka nilai
+              <strong><span class="formula">k'(0)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q8" value="A" /> A. -7</label
+              >
+              <label class="option"
+                ><input type="radio" name="q8" value="B" /> B. 0</label
+              >
+              <label class="option"
+                ><input type="radio" name="q8" value="C" /> C. -4</label
+              >
+              <label class="option"
+                ><input type="radio" name="q8" value="D" /> D. 2</label
+              >
+              <label class="option"
+                ><input type="radio" name="q8" value="E" /> E. -3</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              9. Jika <strong><span class="formula">m</span></strong> dan <strong><span class="formula">n</span></strong> bilangan real
+              dan fungsi <strong><span class="formula">f(x) = mx^3 + 2x^2 - nx + 5</span></strong> memenuhi
+              <strong><span class="formula">f'(1) = f'(-5) = 0</span></strong>, maka
+              <strong><span class="formula">3m - n</span></strong> = ...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q9" value="A" /> A. -6</label
+              >
+              <label class="option"
+                ><input type="radio" name="q9" value="B" /> B. 2</label
+              >
+              <label class="option"
+                ><input type="radio" name="q9" value="C" /> C. -4</label
+              >
+              <label class="option"
+                ><input type="radio" name="q9" value="D" /> D. 4</label
+              >
+              <label class="option"
+                ><input type="radio" name="q9" value="E" /> E. -2</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              10. Jika <strong><span class="formula">f(3x + 2) = x√(x + 1)</span></strong> dan
+              <strong><span class="formula">f</span></strong> adalah suatu fungsi terdiferensial, maka
+              <strong><span class="formula">12 f'(11)</span></strong> = ...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q10" value="A" /> A. 9</label
+              >
+              <label class="option"
+                ><input type="radio" name="q10" value="B" /> B. 11</label
+              >
+              <label class="option"
+                ><input type="radio" name="q10" value="C" /> C. 14</label
+              >
+              <label class="option"
+                ><input type="radio" name="q10" value="D" /> D. 12</label
+              >
+              <label class="option"
+                ><input type="radio" name="q10" value="E" /> E. 15</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              11. Garis singgung pada kurva
+              <strong><span class="formula">y = (2x + 1)/(2 - 3x)</span></strong>
+              di <strong><span class="formula">x = 1</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q11" value="A" /> A.
+                <span class="formula">y + 7x - 10 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q11" value="B" /> B.
+                <span class="formula">y - 7x + 10 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q11" value="C" /> C.
+                <span class="formula">7y + x + 20 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q11" value="D" /> D.
+                <span class="formula">7y - x - 20 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q11" value="E" /> E.
+                <span class="formula">7y - x + 20 = 0</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              12. Persamaan garis yang menyinggung kurva
+              <strong><span class="formula">y = 2x^3 - 4x + 3</span></strong> pada titik dengan absis -1
+              adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q12" value="A" /> A.
+                <span class="formula">y = 2x + 3</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q12" value="B" /> B.
+                <span class="formula">y = -2x - 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q12" value="C" /> C.
+                <span class="formula">y = 2x + 7</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q12" value="D" /> D.
+                <span class="formula">y = -2x - 2</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q12" value="E" /> E.
+                <span class="formula">y = 2x - 3</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              13. Garis singgung <strong>g</strong> menyinggung parabola
+              <strong><span class="formula">y = x^2 - 3x + 1</span></strong> di titik <strong>P</strong>.
+              Jika absis titik P adalah <strong><span class="formula">x_p = 3</span></strong> maka
+              persamaan garis <strong>g</strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q13" value="A" /> A.
+                <span class="formula">2x - y + 8 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q13" value="B" /> B.
+                <span class="formula">2x + y + 8 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q13" value="C" /> C.
+                <span class="formula">3x + y + 8 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q13" value="D" /> D.
+                <span class="formula">3x - y - 8 = 0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q13" value="E" /> E.
+                <span class="formula">3x - y + 8 = 0</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              14. Persamaan garis lurus yang menyinggung grafik
+              <strong><span class="formula">f(x) = 2x^3 + 3x^2 + x</span></strong> di titik
+              <strong><span class="formula">(-1, 0)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q14" value="A" /> A.
+                <span class="formula">y = -x - 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q14" value="B" /> B.
+                <span class="formula">y = 6x + 6</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q14" value="C" /> C.
+                <span class="formula">y = x + 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q14" value="D" /> D.
+                <span class="formula">y = 6x - 6</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q14" value="E" /> E.
+                <span class="formula">y = x - 1</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              15. Titik <strong><span class="formula">(a, b)</span></strong> terletak pada parabola
+              <strong><span class="formula">P: x = y^2 - 1</span></strong>. Jika <strong><span class="formula">B(0, -14)</span></strong>
+              dan <strong><span class="formula">AB</span></strong> adalah jarak terdekat dari titik B ke
+              parabola P, maka <strong><span class="formula">a + b</span></strong> =
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q15" value="A" /> A. -2</label
+              >
+              <label class="option"
+                ><input type="radio" name="q15" value="B" /> B. -1</label
+              >
+              <label class="option"
+                ><input type="radio" name="q15" value="C" /> C. 0</label
+              >
+              <label class="option"
+                ><input type="radio" name="q15" value="D" /> D. 1</label
+              >
+              <label class="option"
+                ><input type="radio" name="q15" value="E" /> E. 2</label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              16. Jika <strong><span class="formula">α</span></strong> dan <strong><span class="formula">β</span></strong> berturut-turut
+              merupakan sudut yang dibentuk oleh sumbu x dengan garis
+              singgung kurva <strong><span class="formula">y = x^2 - 4x - 5</span></strong> di titik dengan
+              absis -1 dan 3, maka
+              <strong><span class="formula">tan(β - α)</span></strong> =
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q16" value="A" /> A.
+                <span class="formula">-4/13</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q16" value="B" /> B.
+                <span class="formula">-8/11</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q16" value="C" /> C.
+                <span class="formula">4/13</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q16" value="D" /> D.
+                <span class="formula">4/11</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q16" value="E" /> E.
+                <span class="formula">8/11</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              17. Diketahui <strong><span class="formula">f(x) = ax^2 + 2x + 4</span></strong> dan
+              <strong><span class="formula">g(x) = x^2 + ax - 2</span></strong>. Jika
+              <strong><span class="formula">h(x) = f(x) / g(x)</span></strong> dan
+              <strong><span class="formula">h'(0) = 1</span></strong>, maka
+              nilai <strong><span class="formula">a</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q17" value="A" /> A.
+                <span class="formula">-8</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q17" value="B" /> B.
+                <span class="formula">-2</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q17" value="C" /> C.
+                <span class="formula">0</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q17" value="D" /> D.
+                <span class="formula">1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q17" value="E" /> E.
+                <span class="formula">2</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              18. Sebuah kurva <strong><span class="formula">y = ax + bx^2</span></strong> dengan a dan b konstan.
+              Jika garis singgung kurva ini di titik <strong><span class="formula">(1, 0)</span></strong>
+              sejajar dengan <strong><span class="formula">2x - y + 3 = 0</span></strong> maka
+              <strong><span class="formula">a + 3b</span></strong> =
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q18" value="A" /> A.
+                <span class="formula">-2</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q18" value="B" /> B.
+                <span class="formula">2</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q18" value="C" /> C.
+                <span class="formula">6</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q18" value="D" /> D.
+                <span class="formula">4</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q18" value="E" /> E.
+                <span class="formula">8</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              19. Turunan pertama dari fungsi
+              <strong><span class="formula">f(x) = (x - 1)^2 (x + 1)</span></strong> adalah
+              <strong><span class="formula">f'(x)</span></strong> =
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q19" value="A" /> A.
+                <span class="formula">x^2 - 2x + 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q19" value="B" /> B.
+                <span class="formula">3x^2 - 2x - 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q19" value="C" /> C.
+                <span class="formula">x^2 + 2x + 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q19" value="D" /> D.
+                <span class="formula">3x^2 + 2x + 1</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q19" value="E" /> E.
+                <span class="formula">3x^2 - x - 1</span></label
+              >
+            </div>
+          </div>
+
+          <div class="question">
+            <p>
+              20. Turunan dari
+              <strong><span class="formula">f(x) = (x^2 - 7) / (x √x)</span></strong> adalah...
+            </p>
+            <div class="options">
+              <label class="option"
+                ><input type="radio" name="q20" value="A" /> A.
+                <span class="formula">(x^2 + 21) / (2x^2 √x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q20" value="B" /> B.
+                <span class="formula">x^2 / (x^2 √x + 21)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q20" value="C" /> C.
+                <span class="formula">(x^2 + 21) / (x^2 √x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q20" value="D" /> D.
+                <span class="formula">(x^2 + 21) / (2x √x)</span></label
+              >
+              <label class="option"
+                ><input type="radio" name="q20" value="E" /> E.
+                <span class="formula">(x^2 - 21) / (2x^2 √x)</span></label
+              >
+            </div>
+          </div>
+
+          <button class="btn-primary" type="submit">Kirim Jawaban</button>
+        </form>
+
+        <div id="resultBox" class="result hidden"></div>
+        <div id="answerKey" class="answer-key hidden">
+          <h3>Kunci Jawaban &amp; Cara Kerja</h3>
+          <div class="pembahasan-list">
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">1. <span class="badge-jawaban">A</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Tulis y = 2(3x<sup>2</sup>+5)<sup>-1/2</sup>. Gunakan aturan pangkat dan aturan rantai: y' = 2 · (-1/2)(3x<sup>2</sup>+5)<sup>-3/2</sup> · 6x = -6x(3x<sup>2</sup>+5)<sup>-3/2</sup> = -6x / (3x<sup>2</sup>+5)<sup>3/2</sup>.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">2. <span class="badge-jawaban">A</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Ubah f(x) = (2x<sup>2</sup>-1)/√x menjadi f(x) = 2x<sup>3/2</sup> - x<sup>-1/2</sup>. Turunkan suku per suku: f'(x) = 3x<sup>1/2</sup> + (1/2)x<sup>-3/2</sup> = 3√x + 1/(2x√x).</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">3. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Tulis y = (2x<sup>2</sup>-3)<sup>3/4</sup>. Gunakan aturan rantai: y' = (3/4)(2x<sup>2</sup>-3)<sup>-1/4</sup> · 4x = 3x(2x<sup>2</sup>-3)<sup>-1/4</sup> = 3x / ⁴√(2x<sup>2</sup>-3).</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">4. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Gunakan aturan hasil kali pada f(x) = (x<sup>2</sup>+1)√(3x+4): f'(x) = 2x√(3x+4) + (x<sup>2</sup>+1) · 3/(2√(3x+4)). Substitusi x = 0: f'(0) = 0 + 1 · 3/(2·2) = 3/4.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">5. <span class="badge-jawaban">A</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Tulis g(x) = (2f(x)-1)<sup>-2</sup>. Aturan rantai: g'(x) = -4f'(x)(2f(x)-1)<sup>-3</sup>. Substitusi f(0)=1, f'(0)=2: (2·1-1)=1, sehingga g'(0) = -4·2·1<sup>-3</sup> = -8.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">6. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Tulis f(x) = 6x(2x-1)<sup>-1/2</sup>. Aturan hasil kali dan rantai: f'(x) = 6(2x-1)<sup>-1/2</sup> - 6x(2x-1)<sup>-3/2</sup> = (6x-6)/(2x-1)<sup>3/2</sup>. Di x=5: (2x-1)=9 dan (9)<sup>3/2</sup>=27, 6x-6=24, sehingga f'(5) = 24/27.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">7. <span class="badge-jawaban">C</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Misalkan u = f(x)g(x) dan v = f(x)-g(x). u' = f'g+fg' = 6·1+3·4 = 18; v = 3-1 = 2; v' = f'-g' = 6-4 = 2; u = 3·1 = 3. Aturan hasil bagi: h' = (u'v-uv')/v<sup>2</sup> = (18·2-3·2)/4 = 30/4 = 15/2.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">8. <span class="badge-jawaban">A</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> h(x)=f(x)+g(x), sehingga h'(0)=a-4. Dari h'(0)=-3 diperoleh a=1, artinya f(x)=x<sup>2</sup>-4x+1 dan g(x)=3x<sup>2</sup>+x+2. Di x=0: f(0)=1, g(0)=2, f'(0)=-4, g'(0)=1. Aturan hasil kali: k'(0)=f'(0)g(0)+f(0)g'(0) = (-4)(2)+(1)(1) = -7.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">9. <span class="badge-jawaban">C</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> f'(x)=3mx<sup>2</sup>+4x-n. Dari f'(1)=0: 3m+4-n=0 → n=3m+4. Dari f'(-5)=0: 75m-20-n=0. Substitusi: 75m-20-(3m+4)=0 → 72m=24 → m=1/3, sehingga n=5. Maka 3m-n = 1-5 = -4.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">10. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Turunkan kedua ruas f(3x+2)=x√(x+1) terhadap x: 3f'(3x+2) = √(x+1) + x/(2√(x+1)). Untuk f'(11), cari x sehingga 3x+2=11 → x=3. Substitusi: 3f'(11) = 2 + 3/4 = 11/4, sehingga f'(11)=11/12, dan 12f'(11) = 11.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">11. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Aturan hasil bagi pada y=(2x+1)/(2-3x): y' = [2(2-3x)-(2x+1)(-3)]/(2-3x)<sup>2</sup> = 7/(2-3x)<sup>2</sup>. Di x=1: y=(2+1)/(2-3)=-3 dan y'=7/(2-3)<sup>2</sup>=7. Persamaan garis: y-(-3)=7(x-1) → y = 7x-10, atau y - 7x + 10 = 0.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">12. <span class="badge-jawaban">C</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Titik singgung: y(-1)=2(-1)<sup>3</sup>-4(-1)+3 = 5, jadi titiknya (-1,5). Turunan: y'=6x<sup>2</sup>-4, di x=-1: y'=2. Persamaan garis: y-5=2(x+1) → y = 2x+7.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">13. <span class="badge-jawaban">D</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> y(3)=9-9+1=1, titik P(3,1). Turunan y'=2x-3, di x=3: y'=3. Persamaan garis: y-1=3(x-3) → y=3x-8, atau 3x - y - 8 = 0.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">14. <span class="badge-jawaban">C</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> f'(x)=6x<sup>2</sup>+6x+1. Di x=-1: f'(-1)=6-6+1=1. Persamaan garis singgung melalui (-1,0): y-0=1(x+1) → y = x + 1.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">15. <span class="badge-jawaban">D</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Titik pada parabola berbentuk (y<sup>2</sup>-1, y). Kuadrat jarak ke B(0,-14): D<sup>2</sup>=(y<sup>2</sup>-1)<sup>2</sup>+(y+14)<sup>2</sup>. Turunkan terhadap y dan samakan nol: 4y<sup>3</sup>-2y+28=0 → 2y<sup>3</sup>-y+14=0. Uji y=-2 memenuhi persamaan, sehingga b=-2 dan a=(-2)<sup>2</sup>-1=3. Maka a+b = 3+(-2) = 1.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">16. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> y'=2x-4. Di x=-1: tan α = -6. Di x=3: tan β = 2. Gunakan rumus tan(β-α) = (tanβ-tanα)/(1+tanβ·tanα) = (2-(-6))/(1+2·(-6)) = 8/(-11) = -8/11.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">17. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> f'(x)=2ax+2, g'(x)=2x+a. Di x=0: f(0)=4, g(0)=-2, f'(0)=2, g'(0)=a. Aturan hasil bagi: h'(0)=[f'(0)g(0)-f(0)g'(0)]/g(0)<sup>2</sup> = (-4-4a)/4 = -1-a. Dari h'(0)=1: -1-a=1 → a=-2.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">18. <span class="badge-jawaban">D</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Titik (1,0) pada kurva y=ax+bx<sup>2</sup> memberi a+b=0 → a=-b. Turunan y'=a+2bx, di x=1: y'=a+2b. Garis 2x-y+3=0 punya gradien 2, jadi a+2b=2. Substitusi a=-b: -b+2b=2 → b=2, a=-2. Maka a+3b = -2+6 = 4.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">19. <span class="badge-jawaban">B</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Misalkan u=(x-1)<sup>2</sup> dan v=(x+1), sehingga u'=2(x-1) dan v'=1. Aturan hasil kali: f'(x)=u'v+uv' = 2(x-1)(x+1)+(x-1)<sup>2</sup> = 2(x<sup>2</sup>-1)+(x<sup>2</sup>-2x+1) = 3x<sup>2</sup>-2x-1.</p>
+            </div>
+            <div class="pembahasan-item">
+              <p class="nomor-jawaban">20. <span class="badge-jawaban">A</span></p>
+              <p class="cara-kerja"><strong>Cara kerja:</strong> Ubah f(x)=(x<sup>2</sup>-7)/(x√x) menjadi f(x)=x<sup>1/2</sup>-7x<sup>-3/2</sup>. Turunkan: f'(x)=(1/2)x<sup>-1/2</sup>+(21/2)x<sup>-5/2</sup>. Samakan penyebut: f'(x) = (x<sup>2</sup>+21)/(2x<sup>2</sup>√x).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="referenceSection" class="card hidden">
+        <h2>Referensi</h2>
+        <div class="reference-list">
+          <a
+            class="reference-card"
+            href="https://code.visualstudio.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h3>Visual Studio Code</h3>
+            <p>Referensi resmi untuk belajar menggunakan VS Code secara lebih mendalam.</p>
+          </a>
+          <a
+            class="reference-card"
+            href="https://repository.bbg.ac.id/bitstream/764/1/Kalkulus_II.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <h3>Kalkulus II</h3>
+            <p>Modul PDF yang membahas materi kalkulus II sebagai bahan pendukung belajar.</p>
+          </a>
+          <div class="reference-card">
+            <h3>Saptorini, K. 2020</h3>
+            <p>Ringkasan Matematika SMA: Panduan Lengkap dan Praktis. Bekasi: cn&amp;a.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="profileSection" class="card hidden">
+        <h2>Profil Pengembang</h2>
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #f8faff, #eef2ff);
+            padding: 18px;
+            border-radius: 20px;
+          "
+        >
+          <img
+            src="gambar/profile.jpg"
+            alt="Foto Imam Mahdi"
+            class="profile-img"
+          />
+          <div>
+            <p><strong>Nama:</strong> Imam Mahdi Jatim</p>
+            <p><strong>Jurusan:</strong> Sistem Informasi</p>
+            <p><strong>Alamat:</strong> Jln. Raya Mandala GG. Hindun</p>
+            <p><strong>Nomor:</strong> 082292644863</p>
+            <p><strong>Gmail:</strong> mjr082292@gmail.com</p>
+          </div>
+        </div>
+        <p style="margin-top: 12px; color: var(--muted)">
+          
+        </p>
+      </section>
+    </div>
+
+    <script>
+      const studentForm = document.getElementById("studentForm");
+      const quizSection = document.getElementById("quizSection");
+      const welcomeText = document.getElementById("welcomeText");
+      const quizForm = document.getElementById("quizForm");
+      const resultBox = document.getElementById("resultBox");
+      const answerKey = document.getElementById("answerKey");
+      const profileSection = document.getElementById("profileSection");
+      const referenceSection = document.getElementById("referenceSection");
+
+      // navigation buttons: toggle visible section and active state
+      const materiSection = document.getElementById("materiSection");
+      const navButtons = document.querySelectorAll("nav.main-nav button");
+      function hideAllSections() {
+        materiSection.classList.add("hidden");
+        quizSection.classList.add("hidden");
+        profileSection.classList.add("hidden");
+        if (referenceSection) {
+          referenceSection.classList.add("hidden");
+        }
+      }
+
+      function setActiveButton(activeBtn) {
+        navButtons.forEach((b) => b.classList.remove("active"));
+        activeBtn.classList.add("active");
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          const target = document.getElementById(targetId);
+          if (!target) return;
+          hideAllSections();
+          // unhide the requested section
+          target.classList.remove("hidden");
+          setActiveButton(btn);
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // default view: Materi visible
+      window.addEventListener("DOMContentLoaded", () => {
+        hideAllSections();
+        materiSection.classList.remove("hidden");
+        // set active on Materi button
+        const firstBtn = document.querySelector(
+          'nav.main-nav button[data-target="materiSection"]',
+        );
+        if (firstBtn) setActiveButton(firstBtn);
+      });
+
+      const answers = {
+        q1: "A",
+        q2: "A",
+        q3: "B",
+        q4: "B",
+        q5: "A",
+        q6: "B",
+        q7: "C",
+        q8: "A",
+        q9: "C",
+        q10: "B",
+        q11: "B",
+        q12: "C",
+        q13: "D",
+        q14: "C",
+        q15: "D",
+        q16: "B",
+        q17: "B",
+        q18: "D",
+        q19: "B",
+        q20: "A",
+      };
+
+      studentForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const nama = document.getElementById("nama").value.trim();
+        const npm = document.getElementById("npm").value.trim();
+
+        if (!nama || !npm) {
+          alert("Silakan isi nama dan NPM terlebih dahulu.");
+          return;
+        }
+
+        welcomeText.textContent = `Selamat datang, ${nama} (NPM: ${npm}). Silakan kerjakan soal berikut.`;
+        quizSection.classList.remove("hidden");
+        quizSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      quizForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        let correct = 0;
+        let wrong = 0;
+
+        Object.keys(answers).forEach((key) => {
+          const selected = document.querySelector(
+            `input[name="${key}"]:checked`,
+          );
+          if (!selected) {
+            wrong += 1;
+            return;
+          }
+
+          if (selected.value === answers[key]) {
+            correct += 1;
+          } else {
+            wrong += 1;
+          }
+        });
+
+        const scoreText = `Benar: ${correct} | Salah: ${wrong}`;
+        resultBox.className =
+          "result " + (correct >= 7 ? "success" : "warning");
+        resultBox.textContent = `${scoreText}. Semangat terus!`;
+        resultBox.classList.remove("hidden");
+        answerKey.classList.remove("hidden");
+        resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    </script>
+  </body>
+</html>
+()
